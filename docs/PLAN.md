@@ -208,6 +208,5 @@ Tsutori. Optional bridges later:
 
 1. **Hosting.** GitHub Pages (free, no Claude ideas) or Vercel (free tier, Claude ideas with your
    API key)?
-2. **Repository.** Move this folder into its own `three-breaths` repository?
-3. **Ren.** Is the current look right, or should Ren have a portrait in the dialogue box too?
-4. **More places.** Which two next?
+2. **Ren.** Is the current look right, or should Ren have a portrait in the dialogue box too?
+3. **More places.** Which two next?
