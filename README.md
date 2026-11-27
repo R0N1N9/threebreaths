@@ -29,8 +29,9 @@ first visit it works offline.
 At every step you can also pick **Other lines**, **Let Ren choose**, write **In my own words**
 (with a gentle syllable counter), or **Ask Ren for ideas**.
 
-**Look around:** press and drag (or swipe) to move your gaze, pinch or scroll to lean in,
-double-click to recentre. Arrow keys work too.
+**Look around:** press and drag (or swipe) to move your gaze, and pinch or scroll to lean in.
+The view has a little weight and resists as you stray. When you let go, it drifts slowly back to
+what you were looking at: the tree, the sun, the lantern. Arrow keys work too.
 
 ## Music
 

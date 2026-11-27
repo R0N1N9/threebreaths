@@ -133,7 +133,7 @@ const FEELINGS = {
 
 const REN = {
   breathe: "Before we look, breathe with me. In through the nose, out slowly.",
-  look: "Look around if you like. Press and drag to move your gaze.",
+  look: "Look around if you like. Press and drag to move your gaze. Let go, and it will drift back.",
   first: ["What draws your eye first?", "Let your eyes wander. Where do they rest?"],
   five: ["Good. Give it five sounds. Keep it simple.", "Five syllables. Say only what you see."],
   second: ["Now let your gaze travel. What else is here?", "Breathe. Look again. What do you notice now?"],

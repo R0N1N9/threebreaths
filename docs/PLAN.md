@@ -161,8 +161,9 @@ shows "4 of 5". English syllable counting is a heuristic, so the label says it i
 - **Ren in the scene:** shown or hidden. Ren is drawn sitting beside you in the foreground: a
   straw kasa, an indigo haori with a small crest, a sheathed sword in the grass. Ren's sleeves
   and hat cord move in the wind, Ren breathes, and Ren turns slightly toward what you look at.
-- **Looking around:** press and drag or swipe to pan, pinch or scroll to lean in,
-  double-click to recentre, and arrow keys. A one-time hint from Ren explains it.
+- **Looking around:** press and drag or swipe to pan, pinch or scroll to lean in, or use the
+  arrow keys. The view moves with weight and resists the further you stray. When you let go, it
+  pauses, then drifts slowly back to the current subject (or the wide view between lines). A one-time hint from Ren explains it.
 
 ## 10. Music (built)
 

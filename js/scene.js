@@ -7,7 +7,9 @@ const Scene = (() => {
   const W = 1600, H = 900;
   const cv = document.getElementById("scene"), cx = cv.getContext("2d");
   let vw = 0, vh = 0, dpr = 1, last = performance.now(), fade = 0, onLook = null, panelTop = 0, panelCheck = 0;
-  const cam = { x: 800, y: 450, z: 1, tx: 800, ty: 450, tz: 1 };
+  const cam = { x: 800, y: 450, z: 1, tx: 800, ty: 450, tz: 1, rx: 800, ry: 450, rz: 1 };
+  // (x,y,z) what is drawn; (tx,ty,tz) where it is heading; (rx,ry,rz) the subject it rests on.
+  let holding = false, lastLook = -10;
   let placeIdx = 0, cfg = { time: "dusk", weather: "leaves", fog: 0 }, light = null, accent = "#e8a25c";
 
   /* ---------- colour helpers ---------- */
@@ -349,31 +351,41 @@ const Scene = (() => {
     const bs = baseScale(), hw = vw / 2 / bs, hh = vh / 2 / bs;
     cam.tx = Math.min(Math.max(cam.tx, -300 + hw), 1900 - hw); cam.ty = Math.min(Math.max(cam.ty, hh), 900 - hh);
   }
-  function camTo(x, y, z) { cam.tx = x; cam.ty = y; cam.tz = z; if (settings.gentle) { cam.x = x; cam.y = y; cam.z = z; } }
-
-  // Look around: press and drag (or swipe), pinch or scroll to lean in, arrow keys too.
+  function camTo(x, y, z) {
+    cam.rx = cam.tx = x; cam.ry = cam.ty = y; cam.rz = cam.tz = z;
+    if (settings.gentle) { cam.x = x; cam.y = y; cam.z = z; }
+  }
+  // Looking around: the gaze follows your hand with a little weight, resists as it strays
+  // from the subject, and when you let go it drifts slowly back to what you were looking at.
+  const looked = () => { lastLook = performance.now() / 1000; if (onLook) onLook(); };
+  function nudge(dx, dy) {
+    const pull = v => 1 / (1 + Math.abs(v) / 260);
+    cam.tx += dx * pull(cam.tx - cam.rx); cam.ty += dy * pull(cam.ty - cam.ry);
+    clampCam(); looked();
+  }
   const pointers = new Map(); let pinch = 0;
-  cv.addEventListener("pointerdown", e => { pointers.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); cv.classList.add("looking"); });
+  cv.addEventListener("pointerdown", e => { pointers.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); cv.classList.add("looking"); holding = true; });
   cv.addEventListener("pointermove", e => {
     if (!pointers.has(e.pointerId)) return;
     const [px, py] = pointers.get(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]);
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (pinch) cam.tz = Math.min(2.2, Math.max(1, cam.tz * d / pinch)); pinch = d;
+      if (pinch) cam.tz = Math.min(2.2, Math.max(1, cam.tz * d / pinch)); pinch = d; clampCam(); looked();
     } else {
-      const bs = baseScale(); cam.tx -= (e.clientX - px) / bs; cam.ty -= (e.clientY - py) / bs;
+      const bs = baseScale(); nudge(-(e.clientX - px) / bs, -(e.clientY - py) / bs);
     }
-    clampCam(); cam.x = cam.tx; cam.y = cam.ty; if (onLook) onLook();
   });
-  const up = e => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = 0; if (!pointers.size) cv.classList.remove("looking"); };
+  const up = e => {
+    pointers.delete(e.pointerId); if (pointers.size < 2) pinch = 0;
+    if (!pointers.size) { cv.classList.remove("looking"); holding = false; lastLook = performance.now() / 1000; }
+  };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
-  cv.addEventListener("wheel", e => { e.preventDefault(); cam.tz = Math.min(2.2, Math.max(1, cam.tz * (e.deltaY < 0 ? 1.08 : 0.93))); clampCam(); if (onLook) onLook(); }, { passive: false });
-  cv.addEventListener("dblclick", () => camTo(800, 450, 1));
+  cv.addEventListener("wheel", e => { e.preventDefault(); cam.tz = Math.min(2.2, Math.max(1, cam.tz * (e.deltaY < 0 ? 1.08 : 0.93))); clampCam(); looked(); }, { passive: false });
   addEventListener("keydown", e => {
     if (e.target.closest && e.target.closest("input, textarea, [role=dialog]")) return;
     const step = 70 / cam.z, map = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
     if (!map[e.key]) return;
-    e.preventDefault(); cam.tx += map[e.key][0]; cam.ty += map[e.key][1]; clampCam(); if (onLook) onLook();
+    e.preventDefault(); nudge(map[e.key][0], map[e.key][1]);
   });
 
   function resize() { dpr = Math.min(2, devicePixelRatio || 1); vw = innerWidth; vh = innerHeight; cv.width = vw * dpr; cv.height = vh * dpr; }
@@ -381,7 +393,17 @@ const Scene = (() => {
 
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
-    const k = settings.gentle ? 1 : 1 - Math.pow(0.12, dt);
+    // Drift back to the subject once you let go: a short pause, then a slow, eased return.
+    if (!holding && t - lastLook > 0.6 && (cam.tx !== cam.rx || cam.ty !== cam.ry || cam.tz !== cam.rz)) {
+      if (settings.gentle) { cam.tx = cam.rx; cam.ty = cam.ry; cam.tz = cam.rz; }
+      else {
+        const r = 1 - Math.pow(0.45, dt);
+        cam.tx += (cam.rx - cam.tx) * r; cam.ty += (cam.ry - cam.ty) * r; cam.tz += (cam.rz - cam.tz) * r;
+        if (Math.abs(cam.tx - cam.rx) + Math.abs(cam.ty - cam.ry) < 0.5 && Math.abs(cam.tz - cam.rz) < 0.002) { cam.tx = cam.rx; cam.ty = cam.ry; cam.tz = cam.rz; }
+      }
+    }
+    // The view follows its heading with weight: quicker under your hand, slower when gliding on its own.
+    const k = settings.gentle ? 1 : 1 - Math.pow(holding ? 0.004 : 0.12, dt);
     cam.x += (cam.tx - cam.x) * k; cam.y += (cam.ty - cam.y) * k; cam.z += (cam.tz - cam.z) * k;
     const bs = baseScale(), hw = vw / 2 / bs, hh = vh / 2 / bs;
     const vx = Math.min(Math.max(cam.x, -300 + hw), 1900 - hw), vy = Math.min(Math.max(cam.y, hh), 900 - hh);
