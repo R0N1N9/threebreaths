@@ -164,15 +164,18 @@ function subjectChoices(onPick, prompt) {
   focusFirst();
 }
 /* Offer three lines from the pool; "Other lines" rotates; "Ideas" and "own words" open the writing view. */
-function verseChoices({ pool, count, prompt, back, backLabel, subject, then }) {
+/* Hand-written lines come first; after those, "Other lines" asks Ren's generator for fresh ones. */
+function verseChoices({ pool, count, prompt, back, backLabel, subject, then, gen }) {
   let offset = 0; const order = shuffle(pool), shown = new Set();
+  const more = n => gen ? gen(n, [...order]) : [];
   const render = () => {
+    if (offset + 3 > order.length) order.push(...more(offset + 3 - order.length));
     const vis = [0, 1, 2].map(i => order[(offset + i) % order.length]); vis.forEach(v => shown.add(v));
-    const write = withIdeas => ownWords({ count, back: render, subject, bank: pool, shown: [...shown], then, withIdeas });
+    const write = withIdeas => ownWords({ count, back: render, subject, bank: [...order, ...more(4)], shown: [...shown], then, withIdeas });
     say(prompt,
       h("div", { class: "choices" }, vis.map(v => h("button", { class: "choice verse", onclick: () => then(v) }, v))),
       h("div", { class: "row" },
-        order.length > 3 ? h("button", { class: "link", onclick: () => { offset += 3; render(); } }, "Other lines") : null,
+        order.length > 3 || gen ? h("button", { class: "link", onclick: () => { offset += 3; render(); } }, "Other lines") : null,
         h("button", { class: "link", onclick: () => write(false) }, "In my own words"),
         h("button", { class: "link", onclick: () => write(true) }, "Ask Ren for ideas"),
         h("button", { class: "link", onclick: back }, backLabel)));
@@ -223,6 +226,7 @@ function stepOne() {
   subjectChoices(sub => {
     S.used.push(sub.id); Scene.camTo(...sub.cam); Music.chime();
     verseChoices({ pool: sub.five, count: 5, prompt: pick(REN.five), subject: sub, backLabel: "Look elsewhere",
+      gen: (n, avoid) => Gen.lines(sub.id, 5, n, sceneCfg, avoid),
       back: () => { S.used.pop(); stepOne(); }, then: v => { addLine(v); stepTwo(); } });
   }, pick(REN.first));
 }
@@ -231,6 +235,7 @@ function stepTwo() {
   subjectChoices(sub => {
     S.used.push(sub.id); Scene.camTo(...sub.cam); Music.chime();
     verseChoices({ pool: sub.seven, count: 7, prompt: pick(REN.seven), subject: sub, backLabel: "Look elsewhere",
+      gen: (n, avoid) => Gen.lines(sub.id, 7, n, sceneCfg, avoid),
       back: () => { S.used.pop(); stepTwo(); }, then: v => { addLine(v); stepThree(); } });
   }, pick(REN.second));
 }
@@ -245,6 +250,7 @@ function stepThree() {
 function pickFeeling(f) {
   S.feeling = f; Music.chime();
   verseChoices({ pool: FEELINGS[f].lines, count: 5, prompt: pick(REN.close5), backLabel: "Choose a different feeling",
+    gen: (n, avoid) => Gen.feelingLines(f, n, avoid),
     back: stepThree, then: v => { addLine(v); finish(); } });
 }
 
@@ -267,7 +273,10 @@ function finish() {
 function renGift() {
   Music.start();
   const subs = shuffle(subjects()), f = pick(Object.keys(FEELINGS));
-  S.lines = [pick(subs[0].five), pick(subs[1].seven), pick(FEELINGS[f].lines)];
+  // Ren's gift mixes hand-written lines with freshly generated ones, so it is rarely the same twice.
+  const or = (made, bank) => (made.length && Math.random() < 0.6 ? made[0] : pick(bank));
+  S.lines = [or(Gen.lines(subs[0].id, 5, 1, sceneCfg), subs[0].five), or(Gen.lines(subs[1].id, 7, 1, sceneCfg), subs[1].seven),
+    or(Gen.feelingLines(f, 1), FEELINGS[f].lines)];
   S.feeling = f; S.author = "ren"; finish();
 }
 function speak(lines) {

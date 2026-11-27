@@ -100,9 +100,12 @@ Three layers, from simplest to richest:
    5 syllables and 4+ of 7. Each feeling has its own closing lines. Every line is counted
    by hand and written so that *any* combination reads as a poem. With 4 places × 5
    subjects × 8 lines × 6 feelings, there are thousands of distinct poems.
-2. **Slot templates.** Lines with gaps (`the ___ lets go`, `___ on the still water`) filled
-   from small per-subject word lists, checked by the syllable counter. This adds variety
-   without hand-writing every line.
+2. **Ren's generator (built: `js/generator.js`).** Sentence patterns (`{np} {v} {pp}`,
+   `{time}, {np} {v}`) filled from small word lists for each subject, with the syllable count
+   declared on every entry, so a line is kept only when it is exactly 5 or 7. Verbs agree
+   with plural subjects, time and weather phrases follow the scene, and lines that repeat a
+   word are rejected. "Other lines" goes on indefinitely after the hand-written ones. It is
+   free and offline.
 3. **Ideas from Claude (built, see §11).** "Ask Ren for ideas" gives noticing prompts and
    example lines for this place, subject, feeling and line length. It only runs when you
    ask, sends only the scene context and current lines, never your Scroll, and the game

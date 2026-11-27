@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check js/app.js && node --check js/scene.js && node --check js/music.js && node --check js/ideas.js && node --check js/verses.js"
+    "check": "node --check js/app.js && node --check js/scene.js && node --check js/music.js && node --check js/ideas.js && node --check js/verses.js && node --check js/generator.js"
   },
   "engines": { "node": ">=18" },
   "dependencies": {

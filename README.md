@@ -29,6 +29,13 @@ first visit it works offline.
 At every step you can also pick **Other lines**, **Let Ren choose**, write **In my own words**
 (with a gentle syllable counter), or **Ask Ren for ideas**.
 
+**New lines, free and offline.** After the hand-written lines, **Other lines** keeps going with
+fresh lines from Ren's generator. It builds them on your device from templates and word lists
+for each subject, where every word carries its syllable count. A line is kept only when it
+comes to exactly 5 or 7 syllables and doesn't repeat itself. The time of day, weather and fog
+shape what it says ("late at night, the old pine sways", "the red gate stands in the fog").
+It needs no server or API key, so it works on GitHub Pages.
+
 **Look around:** press and drag (or swipe) to move your gaze, and pinch or scroll to lean in.
 The view has a little weight and resists as you stray. When you let go, it drifts slowly back to
 what you were looking at: the tree, the sun, the lantern. Arrow keys work too.
@@ -56,7 +63,7 @@ is available:
    and they are asked first.
 2. **Claude, through this app's server.** Use this when it is deployed with an
    `ANTHROPIC_API_KEY` (see below).
-3. **Ren's notebook.** These are hand-written prompts and lines that always work offline.
+3. **Ren's notebook.** Hand-written prompts, plus lines from the built-in generator. Always works offline.
 
 Only the scene, the chosen subject and feeling, and the lines being written are sent. The
 Scroll is never sent.
@@ -95,6 +102,7 @@ To point the app at an ideas endpoint on another origin, set
 index.html              page shell
 css/style.css           interface
 js/verses.js            places, subjects, verse bank, feelings, Ren's lines (all hand-counted)
+js/generator.js         Ren's generator: new 5- and 7-syllable lines from templates and word lists
 js/scene.js             procedural painting, lighting, weather, fog, camera, look-around, Ren
 js/music.js             generative music and ambience
 js/ideas.js             "Ask Ren for ideas": Claude (artifact or server) or Ren's notebook
