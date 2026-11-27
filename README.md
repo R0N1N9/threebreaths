@@ -1,0 +1,107 @@
+<p align="center"><img src="icons/icon.svg" width="96" alt=""></p>
+
+<h1 align="center">Three Breaths</h1>
+
+<p align="center"><b>Sit somewhere beautiful. Look at three things. Leave with three lines.</b></p>
+
+A calm haiku game for peace of mind. You sit beside **Ren**, a retired ronin who traded the
+sword for a brush, in a painted place. You choose what to look at, and the camera follows your
+eye. You build a haiku one line at a time, and every poem you finish goes into your **Scroll**.
+
+It runs in any modern browser and installs as an app on phones and desktops (PWA). After the
+first visit it works offline.
+
+## How it plays
+
+1. **Choose a place:** Maple Hill, Bamboo Shrine or Pine Lake.
+2. **Set the scene** (optional): dawn, day, dusk or night; clear, rain, snow or falling leaves;
+   no fog, light fog or thick fog. What you can write about changes with it: the moon at night,
+   fireflies on clear summer nights, the fog when it rolls in.
+3. **Sit and breathe** with Ren (skippable).
+4. **Line 1 (5 syllables):** pick what draws your eye. The camera moves to it, and you choose one
+   of three lines about it.
+5. **Line 2 (7 syllables):** look somewhere else.
+6. **Line 3 (5 syllables):** look inward and pick a feeling.
+7. The poem is read back over the scene and saved to your Scroll.
+
+At every step you can also pick **Other lines**, **Let Ren choose**, write **In my own words**
+(with a gentle syllable counter), or **Ask Ren for ideas**.
+
+**Look around:** press and drag (or swipe) to move your gaze, pinch or scroll to lean in,
+double-click to recentre. Arrow keys work too.
+
+## Music
+
+All sound is generated live in the browser with Web Audio. There are no audio files:
+- **Koto:** a plucked string (Karplus-Strong synthesis), playing short phrases with occasional
+  bent notes.
+- **Bamboo flute:** long breathy tones with a slide into each note and slow vibrato.
+- **Temple bell:** inharmonic partials, rung now and then, and when a poem is finished.
+- **Drone:** a low, slowly breathing pad.
+- **Nature:** wind, rain and drips, birds at dawn and day, insects on summer nights.
+
+Melodies use Japanese pentatonic scales: *yo* in daylight, *in* (miyako-bushi) at dusk and night,
+and *hirajoshi* in rain. Long silences between phrases (*ma*) are part of the design.
+
+## Ideas from Claude (optional)
+
+**Ask Ren for ideas** gives three noticing prompts ("Follow one leaf to the ground.") and a few
+example lines you can start from and make your own. The ideas come from the first source that
+is available:
+
+1. **Claude, as a claude.ai artifact.** The request runs on the viewer's own Claude account,
+   and they are asked first.
+2. **Claude, through this app's server.** Use this when it is deployed with an
+   `ANTHROPIC_API_KEY` (see below).
+3. **Ren's notebook.** These are hand-written prompts and lines that always work offline.
+
+Only the scene, the chosen subject and feeling, and the lines being written are sent. The
+Scroll is never sent.
+
+## Run it
+
+```bash
+npm install
+npm start                                  # http://localhost:8080, ideas from Ren's notebook
+ANTHROPIC_API_KEY=sk-ant-... npm start     # ideas from Claude
+```
+
+For a static host (GitHub Pages, Netlify, any web server), serve the folder as-is. Everything
+except Claude ideas works.
+
+For Vercel, import the repo and set `ANTHROPIC_API_KEY` in the project's environment
+variables. `api/ideas.js` becomes the `/api/ideas` function. `IDEAS_PER_HOUR` (default 30)
+limits requests per visitor so a public deployment can't run up the bill.
+
+To point the app at an ideas endpoint on another origin, set
+`window.TB_IDEAS_ENDPOINT = "https://…/api/ideas"` before `js/ideas.js` loads.
+
+## Accessibility
+
+- Every scene subject is also a real button, so the canvas isn't needed to play.
+- Ren's words are announced, and the scene has a text description.
+- Text comes in three sizes.
+- *Gentle motion* (on automatically with the system's reduce-motion setting) uses cuts instead
+  of camera moves and slows the particles.
+- Sound is optional, and poems can be read aloud.
+- No timers, scores or streaks.
+
+## Project layout
+
+```
+index.html              page shell
+css/style.css           interface
+js/verses.js            places, subjects, verse bank, feelings, Ren's lines (all hand-counted)
+js/scene.js             procedural painting, lighting, weather, fog, camera, look-around, Ren
+js/music.js             generative music and ambience
+js/ideas.js             "Ask Ren for ideas": Claude (artifact or server) or Ren's notebook
+js/app.js               flow, Scroll, settings
+sw.js, manifest.webmanifest, icons/   installable, offline web app
+lib/ideas.mjs           server-side Claude call (structured JSON output)
+api/ideas.js            serverless function wrapper
+server.mjs              zero-config Node server for the app and the endpoint
+docs/PLAN.md            design plan and roadmap
+```
+
+The places, Ren and all the art and music are original. The game is inspired by the haiku
+moments in open-world samurai games, not a recreation of any of them.
