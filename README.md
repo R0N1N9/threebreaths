@@ -4,6 +4,8 @@
 
 <p align="center"><b>Sit somewhere beautiful. Look at three things. Leave with three lines.</b></p>
 
+<p align="center"><a href="https://r0n1n9.github.io/threebreaths/"><b>▶ Play in your browser</b></a></p>
+
 A calm haiku game for peace of mind. You sit beside **Ren**, a retired ronin who traded the
 sword for a brush, in a painted place. You choose what to look at, and the camera follows your
 eye. You build a haiku one line at a time, and every poem you finish goes into your **Scroll**.
